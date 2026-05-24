@@ -1,0 +1,124 @@
+---
+import '../styles/global.css'
+---
+<html lang="id">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Web Editor Lite - Pro</title>
+    
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.13/codemirror.min.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.13/theme/dracula.min.css">
+    
+    <script is:inline src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.13/codemirror.min.js"></script>
+    <script is:inline src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.13/mode/xml/xml.min.js"></script>
+    <script is:inline src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.13/mode/css/css.min.js"></script>
+    <script is:inline src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.13/mode/javascript/javascript.min.js"></script>
+    <script is:inline src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.13/mode/htmlmixed/htmlmixed.min.js"></script>
+    
+    <script is:inline src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.13/addon/edit/closetag.min.js"></script>
+    <script is:inline src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.13/addon/edit/closebrackets.min.js"></script>
+
+    <style is:global>
+      .CodeMirror {
+        height: 100% !important;
+        font-family: "Courier New", Courier, monospace;
+        font-size: 14px;
+      }
+    </style>
+  </head>
+  <body class="bg-gray-900 text-white h-screen flex flex-col font-sans">
+    
+    <header class="p-4 border-b border-gray-700 bg-gray-800 shadow-md flex justify-between items-center">
+      <h1 class="text-xl font-bold text-teal-400">KodeEditor IDE</h1>
+      <span class="text-xs text-gray-400 bg-gray-700 px-2 py-1 rounded">Auto-Run Enabled</span>
+    </header>
+
+    <main class="flex-1 flex flex-col lg:flex-row overflow-hidden">
+      
+      <div class="flex-1 flex flex-col border-r border-gray-700 w-full lg:w-1/2">
+        
+        <div class="flex-1 flex flex-col border-b border-gray-700 overflow-hidden relative">
+          <div class="absolute top-0 right-0 bg-gray-800 px-3 py-1 text-xs font-semibold text-pink-400 z-10 rounded-bl-md border-b border-l border-gray-700">HTML</div>
+          <textarea id="html-code"></textarea>
+        </div>
+        
+        <div class="flex-1 flex flex-col border-b border-gray-700 overflow-hidden relative">
+          <div class="absolute top-0 right-0 bg-gray-800 px-3 py-1 text-xs font-semibold text-blue-400 z-10 rounded-bl-md border-b border-l border-gray-700">CSS</div>
+          <textarea id="css-code"></textarea>
+        </div>
+        
+        <div class="flex-1 flex flex-col overflow-hidden relative">
+          <div class="absolute top-0 right-0 bg-gray-800 px-3 py-1 text-xs font-semibold text-yellow-400 z-10 rounded-bl-md border-b border-l border-gray-700">JS</div>
+          <textarea id="js-code"></textarea>
+        </div>
+
+      </div>
+
+      <div class="flex-1 bg-white w-full lg:w-1/2 relative">
+        <iframe id="output" class="absolute inset-0 w-full h-full border-none"></iframe>
+      </div>
+      
+    </main>
+
+    <script is:inline>
+      const editorConfig = {
+        theme: 'dracula',
+        lineNumbers: true,
+        autoCloseTags: true,
+        autoCloseBrackets: true,
+        tabSize: 2,
+        indentWithTabs: false
+      };
+
+      const htmlEditor = CodeMirror.fromTextArea(document.getElementById('html-code'), {
+        ...editorConfig,
+        mode: 'htmlmixed'
+      });
+
+      const cssEditor = CodeMirror.fromTextArea(document.getElementById('css-code'), {
+        ...editorConfig,
+        mode: 'css'
+      });
+
+      const jsEditor = CodeMirror.fromTextArea(document.getElementById('js-code'), {
+        ...editorConfig,
+        mode: 'javascript'
+      });
+
+      // Trik Jitu: Inject kode default pakai JS biar ga kena parse Astro
+      htmlEditor.setValue('<h1 class="title">Hello World</h1>');
+      cssEditor.setValue('.title {\n  color: royalblue;\n  text-align: center;\n  font-family: sans-serif;\n}');
+      jsEditor.setValue('console.log("Cek Log");');
+
+      const output = document.getElementById('output');
+
+      function compile() {
+        const html = htmlEditor.getValue();
+        const css = cssEditor.getValue();
+        const js = jsEditor.getValue();
+
+        const source = `
+          <!DOCTYPE html>
+          <html>
+            <head>
+              <sty` + `le>${css}</sty` + `le>
+            </head>
+            <body>
+              ${html}
+              <scr` + `ipt>${js}<\/scr` + `ipt>
+            </body>
+          </html>
+        `;
+        
+        output.srcdoc = source;
+      }
+
+      htmlEditor.on('change', compile);
+      cssEditor.on('change', compile);
+      jsEditor.on('change', compile);
+
+      compile();
+    </script>
+  </body>
+</html>
